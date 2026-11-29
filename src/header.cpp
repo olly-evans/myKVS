@@ -1,8 +1,8 @@
 #include "header.h"
 
-Header::Header(uint8_t v, uint32_t ts, uint32_t ks, uint32_t vs) {
-    version = v;
+Header::Header(uint32_t ts, uint8_t v, uint32_t ks, uint32_t vs) {
     timestamp = ts;
+    version = v;
     keySize = ks;
     valSize = vs;
     
