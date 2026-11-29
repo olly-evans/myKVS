@@ -20,15 +20,15 @@ std::vector<char> Record::serialize() {
 
     header.serialize(buf);
 
-    std::memcpy(buf.data() + header.KEY_OFFSET, key.data(), getKeySize());
+    std::memcpy(buf.data() + header.KEY_OFFSET,   key.data(),   getKeySize());
     std::memcpy(buf.data() + header.VALUE_OFFSET, value.data(), getValueSize());
 
-    // can we do this in constructor. shouldnt be tied to serialization.
+    // compute the crc excluding crc itself.
     uint32_t crc = getComputedChecksum(buf.data() + header.TIMESTAMP_OFFSET, 
                                        getRecordSize() - header.CHECKSUM_SIZE); 
     header.setChecksum(crc);
 
-    std::memcpy(buf.data(), &crc, header.CHECKSUM_OFFSET);
+    std::memcpy(buf.data(), &crc, header.CHECKSUM_SIZE);
 
     return buf;
 }
