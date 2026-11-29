@@ -3,13 +3,15 @@
 
 namespace Endian {
 
+    // Compile time checks.
+    
     uint16_t htole16(uint16_t host16Bits) {
         if constexpr (std::endian::native == std::endian::little) return host16Bits;
         else return std::byteswap(host16Bits);
     }
 
     uint32_t htole32(uint32_t host32Bits) {
-        if constexpr (std::endian::native == std::endian::little) ;
+        if constexpr (std::endian::native == std::endian::little) return host32Bits;
         else return std::byteswap(host32Bits);
     }
 
