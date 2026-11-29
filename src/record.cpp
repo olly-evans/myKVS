@@ -9,26 +9,28 @@ Record::Record(std::string k, std::string v) :
     uint32_t keySize = static_cast<uint32_t>(key.size());
     uint32_t valSize = static_cast<uint32_t>(value.size());
 
-    header = Header(Header::getTimestampNow(), Versions::CURRENT_DATA_FILE_VERSION, keySize, valSize);
+    header = Header(Header::CHECKSUM_PLACEHOLDER, Header::getTimestampNow(), Versions::CURRENT_DATA_FILE_VERSION, keySize, valSize);
 }
 
-std::vector<char> Record::serialize() {
+std::vector<std::byte> Record::serialize() {
 
-    std::vector<char> buf(getRecordSize());
+    std::vector<std::byte> buf(getRecordSize());
+    std::span<std::byte> out(buf); // View over range.
 
-    /* passing in vector, offsets will be set*/
+    header.serialize(out.first(Header::SIZE));
+    
+    std::ranges::copy(std::as_bytes(std::span{key}),   out.begin() + KEY_OFFSET);
 
-    header.serialize(buf);
-
-    std::memcpy(buf.data() + KEY_OFFSET,   key.data(),   getKeySize());
-    std::memcpy(buf.data() + VALUE_OFFSET, value.data(), getValueSize());
+    // std::memcpy(buf.data() + KEY_OFFSET,   key.data(),   getKeySize());
+    // std::memcpy(buf.data() + VALUE_OFFSET, value.data(), getValueSize());
 
     // compute the crc excluding crc itself.
-    uint32_t crc = getComputedChecksum(buf.data() + header.TIMESTAMP_OFFSET, 
-                                       getRecordSize() - header.CHECKSUM_SIZE); 
-    header.setChecksum(crc);
+    // REASON MOVED TS ABOVE VERSION IN VERSION 0 IS TO SKIP OVER IT IN CHECKSUM.
+    // uint32_t crc = getComputedChecksum(buf.data() + header.VERSION_OFFSET, 
+    //                                    getRecordSize() - header.CHECKSUM_SIZE); 
+    // header.setChecksum(crc);
 
-    std::memcpy(buf.data(), &crc, header.CHECKSUM_SIZE);
+    // std::memcpy(buf.data(), &crc, header.CHECKSUM_SIZE);
 
     return buf;
 }

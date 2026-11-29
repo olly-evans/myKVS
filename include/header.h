@@ -12,9 +12,9 @@ class Header {
         Header() = default;
         ~Header() = default;
 
-        Header(uint32_t tStamp, uint8_t ver, uint32_t kSize, uint32_t vSize);
+        Header(uint32_t cSum, uint32_t tStamp, uint8_t ver, uint32_t kSize, uint32_t vSize);
         
-        void serialize(std::vector<char>& buf) const;
+        void serialize(std::span<std::byte> buf) const;
         static Header deserialize(std::vector<char> buf);
 
         [[nodiscard]] size_t getRecordSize() const;
@@ -46,6 +46,7 @@ class Header {
         uint8_t version;
         
     public:
+        static constexpr uint32_t CHECKSUM_PLACEHOLDER = 0;
 
         static constexpr size_t CHECKSUM_SIZE  = sizeof(checksum);
         static constexpr size_t TIMESTAMP_SIZE = sizeof(timestamp);
@@ -53,9 +54,9 @@ class Header {
         static constexpr size_t KEYSIZE_SIZE   = sizeof(keySize);
         static constexpr size_t VALUESIZE_SIZE = sizeof(valSize);
 
-        static constexpr size_t HEADER_SIZE = CHECKSUM_SIZE + TIMESTAMP_SIZE +
-                                            VERSION_SIZE  + KEYSIZE_SIZE  + 
-                                            VALUESIZE_SIZE;
+        static constexpr size_t SIZE =  CHECKSUM_SIZE + TIMESTAMP_SIZE +
+                                        VERSION_SIZE  + KEYSIZE_SIZE  + 
+                                        VALUESIZE_SIZE;
 
         static constexpr size_t CHECKSUM_OFFSET = 0;
         static constexpr size_t TIMESTAMP_OFFSET = CHECKSUM_OFFSET + CHECKSUM_SIZE;

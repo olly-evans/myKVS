@@ -1,24 +1,23 @@
 #include "header.h"
 
-Header::Header(uint32_t ts, uint8_t v, uint32_t ks, uint32_t vs) {
+Header::Header(uint32_t cs, uint32_t ts, uint8_t v, uint32_t ks, uint32_t vs) {
+    checksum = cs;
     timestamp = ts;
     version = v;
     keySize = ks;
     valSize = vs;
     
-    recordSize = HEADER_SIZE + keySize + valSize;
+    recordSize = SIZE + keySize + valSize;
 }
 
-void Header::serialize(std::vector<char>& buf) const {
-
-    // dont like passing in vec ref.
-    if (buf.size() < HEADER_SIZE)
-        throw std::invalid_argument("Buffer too small to serialize header - check call site.");
+std::vector<std::byte> Header::serialize(std::span<std::byte> headerBuf) const {
     
+
     std::memcpy(buf.data() + TIMESTAMP_OFFSET, &timestamp, TIMESTAMP_SIZE);
     std::memcpy(buf.data() + VERSION_OFFSET, &version, VERSION_SIZE);
     std::memcpy(buf.data() + KEYSIZE_OFFSET, &keySize, KEYSIZE_SIZE);
     std::memcpy(buf.data() + VALUESIZE_OFFSET, &valSize, VALUESIZE_SIZE);
+
 }
 
 size_t Header::getRecordSize() const {

@@ -22,7 +22,7 @@ class Record {
         Record(std::string key, std::string value);
         ~Record() = default;
         
-        std::vector<char> serialize();
+        std::vector<std::byte> serialize();
         static Record deserialize(std::vector<char> buf);
 
         [[nodiscard]] bool verifyChecksum(uint32_t checksum);
@@ -42,7 +42,6 @@ class Record {
         [[nodiscard]] std::string getValue() const;
 
     private:
-
-        const size_t KEY_OFFSET = header.VALUESIZE_OFFSET + header.VALUESIZE_SIZE;
+        const size_t KEY_OFFSET = header.HEADER_SIZE;
         const size_t VALUE_OFFSET = KEY_OFFSET + getKeySize();
 };
