@@ -17,12 +17,11 @@ std::vector<char> Record::serialize() {
     std::vector<char> buf(getRecordSize());
 
     /* passing in vector, offsets will be set*/
-    // halodb checksum isnt over key/value????? is that a bug...
 
     header.serialize(buf);
 
-    std::memcpy(buf.data() + header.HEADER_SIZE, key.data(), getKeySize());
-    std::memcpy(buf.data() + header.HEADER_SIZE + getKeySize(), value.data(), getValueSize());
+    std::memcpy(buf.data() + header.KEY_OFFSET, key.data(), getKeySize());
+    std::memcpy(buf.data() + header.VALUE_OFFSET, value.data(), getValueSize());
 
     uint32_t crc = getComputedChecksum(buf.data() + header.TIMESTAMP_OFFSET, 
                                        getRecordSize() - header.CHECKSUM_SIZE); 

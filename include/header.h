@@ -60,7 +60,9 @@ class Header {
         static constexpr size_t CHECKSUM_OFFSET = 0;
         static constexpr size_t TIMESTAMP_OFFSET = CHECKSUM_OFFSET + CHECKSUM_SIZE;
         static constexpr size_t VERSION_OFFSET = TIMESTAMP_OFFSET + TIMESTAMP_SIZE;
-        static constexpr size_t KEYSIZE_OFFSET = TIMESTAMP_OFFSET + KEYSIZE_SIZE;
-        static constexpr size_t VALUESIZE_OFFSET = KEYSIZE_OFFSET + VALUESIZE_SIZE;
+        static constexpr size_t KEYSIZE_OFFSET = VERSION_OFFSET + VERSION_SIZE;
+        static constexpr size_t VALUESIZE_OFFSET = KEYSIZE_OFFSET + KEYSIZE_SIZE;
 
+        const size_t KEY_OFFSET = VALUESIZE_OFFSET + VALUESIZE_SIZE;
+        const size_t VALUE_OFFSET = KEY_OFFSET + getKeySize();
 };
