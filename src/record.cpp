@@ -6,10 +6,10 @@ Record::Record(std::string k, std::string v) :
     key(std::move(k)),
     value(std::move(v)) {
     
-    uint32_t keySize = static_cast<uint32_t>(k.size());
-    uint32_t valSize = static_cast<uint32_t>(v.size());
+    uint32_t keySize = static_cast<uint32_t>(key.size());
+    uint32_t valSize = static_cast<uint32_t>(value.size());
 
-    header = Header(Versions::CURRENT_DATA_FILE_VERSION, header.getTimestampNow(), keySize, valSize);
+    header = Header(Header::getTimestampNow(), Versions::CURRENT_DATA_FILE_VERSION, keySize, valSize);
 }
 
 std::vector<char> Record::serialize() {
@@ -20,8 +20,8 @@ std::vector<char> Record::serialize() {
 
     header.serialize(buf);
 
-    std::memcpy(buf.data() + header.KEY_OFFSET,   key.data(),   getKeySize());
-    std::memcpy(buf.data() + header.VALUE_OFFSET, value.data(), getValueSize());
+    std::memcpy(buf.data() + KEY_OFFSET,   key.data(),   getKeySize());
+    std::memcpy(buf.data() + VALUE_OFFSET, value.data(), getValueSize());
 
     // compute the crc excluding crc itself.
     uint32_t crc = getComputedChecksum(buf.data() + header.TIMESTAMP_OFFSET, 

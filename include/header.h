@@ -63,6 +63,6 @@ class Header {
         static constexpr size_t KEYSIZE_OFFSET = VERSION_OFFSET + VERSION_SIZE;
         static constexpr size_t VALUESIZE_OFFSET = KEYSIZE_OFFSET + KEYSIZE_SIZE;
 
-        const size_t KEY_OFFSET = VALUESIZE_OFFSET + VALUESIZE_SIZE;
-        const size_t VALUE_OFFSET = KEY_OFFSET + getKeySize();
+        // const size_t KEY_OFFSET = VALUESIZE_OFFSET + VALUESIZE_SIZE;
+        // const size_t VALUE_OFFSET = KEY_OFFSET + getKeySize();
 };

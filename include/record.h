@@ -41,4 +41,8 @@ class Record {
         [[nodiscard]] std::string getKey() const;
         [[nodiscard]] std::string getValue() const;
 
+    private:
+
+        const size_t KEY_OFFSET = header.VALUESIZE_OFFSET + header.VALUESIZE_SIZE;
+        const size_t VALUE_OFFSET = KEY_OFFSET + getKeySize();
 };
