@@ -2,14 +2,16 @@
 
 /* Each object is responsible for its own serialization and de-serialization. */
 
-Record::Record(std::string k, std::string v) :
-    key(std::move(k)),
-    value(std::move(v)) {
+Record::Record(std::string k, std::string v) : key(std::move(k)), value(std::move(v)) {
     
     uint32_t keySize = static_cast<uint32_t>(key.size());
     uint32_t valSize = static_cast<uint32_t>(value.size());
 
-    header = Header(Header::CHECKSUM_PLACEHOLDER, Header::getTimestampNow(), Versions::CURRENT_DATA_FILE_VERSION, keySize, valSize);
+    header = Header(Header::CHECKSUM_PLACEHOLDER, 
+                    Header::getTimestampNow(), 
+                    Versions::CURRENT_DATA_FILE_VERSION, 
+                    keySize, 
+                    valSize);
 }
 
 std::vector<std::byte> Record::serialize() {
@@ -27,7 +29,7 @@ std::vector<std::byte> Record::serialize() {
     header.setChecksum(crc);
 
     std::ranges::copy(std::as_bytes(std::span{&crc, 1}), out.begin());
-    
+
     return buf;
 }
 
