@@ -17,21 +17,17 @@ std::vector<std::byte> Record::serialize() {
     std::vector<std::byte> buf(getRecordSize());
     std::span<std::byte> out(buf); // View over range.
 
-    header.serialize(out.first(Header::SIZE));
+    const auto hdr = header.serialize();
+    std::ranges::copy(hdr, out.begin());
     
     std::ranges::copy(std::as_bytes(std::span{key}),   out.begin() + KEY_OFFSET);
+    std::ranges::copy(std::as_bytes(std::span{value}), out.begin() + VALUE_OFFSET);
 
-    // std::memcpy(buf.data() + KEY_OFFSET,   key.data(),   getKeySize());
-    // std::memcpy(buf.data() + VALUE_OFFSET, value.data(), getValueSize());
+    uint32_t crc = getComputedChecksum(out.subspan(Header::VERSION_OFFSET)); 
+    header.setChecksum(crc);
 
-    // compute the crc excluding crc itself.
-    // REASON MOVED TS ABOVE VERSION IN VERSION 0 IS TO SKIP OVER IT IN CHECKSUM.
-    // uint32_t crc = getComputedChecksum(buf.data() + header.VERSION_OFFSET, 
-    //                                    getRecordSize() - header.CHECKSUM_SIZE); 
-    // header.setChecksum(crc);
-
-    // std::memcpy(buf.data(), &crc, header.CHECKSUM_SIZE);
-
+    std::ranges::copy(std::as_bytes(std::span{&crc, 1}), out.begin());
+    
     return buf;
 }
 
@@ -60,9 +56,9 @@ bool Record::verifyChecksum(uint32_t checksum) {
     return checksum == getChecksum();
 }
 
-uint32_t Record::getComputedChecksum(const char* buf, const size_t size) const {
+uint32_t Record::getComputedChecksum(std::span<const std::byte> buf) const {
     boost::crc_32_type result;
-    result.process_bytes(buf, size);
+    result.process_bytes(buf.data(), buf.size_bytes());
     return static_cast<uint32_t>(result.checksum());   
 }
 

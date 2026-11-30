@@ -5,32 +5,9 @@
 #include <chrono>
 #include <boost/crc.hpp>
 #include <vector>
+#include <array>
 
 class Header {
-
-    public:
-        Header() = default;
-        ~Header() = default;
-
-        Header(uint32_t cSum, uint32_t tStamp, uint8_t ver, uint32_t kSize, uint32_t vSize);
-        
-        void serialize(std::span<std::byte> buf) const;
-        static Header deserialize(std::vector<char> buf);
-
-        [[nodiscard]] size_t getRecordSize() const;
-
-        [[nodiscard]] uint32_t getChecksum() const;
-        [[nodiscard]] unsigned int getComputedChecksum() const;
-        void setChecksum(uint32_t checksum);
-
-
-        [[nodiscard]] static uint32_t getTimestampNow();
-        [[nodiscard]] uint32_t getTimestamp() const;
-        void setTimestamp(uint32_t ts);
-
-        [[nodiscard]] uint32_t getKeySize() const;
-        [[nodiscard]] uint32_t getValueSize() const;
-
     private:
 
         /* Memory-aligned - see versions.h for datafile write order. */
@@ -46,6 +23,7 @@ class Header {
         uint8_t version;
         
     public:
+
         static constexpr uint32_t CHECKSUM_PLACEHOLDER = 0;
 
         static constexpr size_t CHECKSUM_SIZE  = sizeof(checksum);
@@ -55,7 +33,7 @@ class Header {
         static constexpr size_t VALUESIZE_SIZE = sizeof(valSize);
 
         static constexpr size_t SIZE =  CHECKSUM_SIZE + TIMESTAMP_SIZE +
-                                        VERSION_SIZE  + KEYSIZE_SIZE  + 
+                                        VERSION_SIZE  + KEYSIZE_SIZE   + 
                                         VALUESIZE_SIZE;
 
         static constexpr size_t CHECKSUM_OFFSET = 0;
@@ -63,4 +41,27 @@ class Header {
         static constexpr size_t VERSION_OFFSET = TIMESTAMP_OFFSET + TIMESTAMP_SIZE;
         static constexpr size_t KEYSIZE_OFFSET = VERSION_OFFSET + VERSION_SIZE;
         static constexpr size_t VALUESIZE_OFFSET = KEYSIZE_OFFSET + KEYSIZE_SIZE;
+
+    public:
+        Header() = default;
+        ~Header() = default;
+
+        Header(uint32_t cSum, uint32_t tStamp, uint8_t ver, uint32_t kSize, uint32_t vSize);
+        
+        std::array<std::byte, SIZE> serialize() const;
+        static Header deserialize(std::vector<char> buf);
+
+        [[nodiscard]] size_t getRecordSize() const;
+
+        [[nodiscard]] uint32_t getChecksum() const;
+        [[nodiscard]] unsigned int getComputedChecksum() const;
+        void setChecksum(uint32_t checksum);
+
+
+        [[nodiscard]] static uint32_t getTimestampNow();
+        [[nodiscard]] uint32_t getTimestamp() const;
+        void setTimestamp(uint32_t ts);
+
+        [[nodiscard]] uint32_t getKeySize() const;
+        [[nodiscard]] uint32_t getValueSize() const;
 };

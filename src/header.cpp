@@ -10,14 +10,17 @@ Header::Header(uint32_t cs, uint32_t ts, uint8_t v, uint32_t ks, uint32_t vs) {
     recordSize = SIZE + keySize + valSize;
 }
 
-std::vector<std::byte> Header::serialize(std::span<std::byte> headerBuf) const {
+std::array<std::byte, Header::SIZE> Header::serialize() const {
     
+    std::array<std::byte, SIZE> out{};      
 
-    std::memcpy(buf.data() + TIMESTAMP_OFFSET, &timestamp, TIMESTAMP_SIZE);
-    std::memcpy(buf.data() + VERSION_OFFSET, &version, VERSION_SIZE);
-    std::memcpy(buf.data() + KEYSIZE_OFFSET, &keySize, KEYSIZE_SIZE);
-    std::memcpy(buf.data() + VALUESIZE_OFFSET, &valSize, VALUESIZE_SIZE);
+    std::memcpy(out.data() + CHECKSUM_OFFSET,  &checksum,  sizeof(checksum));
+    std::memcpy(out.data() + TIMESTAMP_OFFSET, &timestamp, sizeof(timestamp));
+    std::memcpy(out.data() + VERSION_OFFSET,   &version,   sizeof(version));
+    std::memcpy(out.data() + KEYSIZE_OFFSET,   &keySize,   sizeof(keySize));
+    std::memcpy(out.data() + VALUESIZE_OFFSET, &valSize,   sizeof(valSize));
 
+    return out;
 }
 
 size_t Header::getRecordSize() const {

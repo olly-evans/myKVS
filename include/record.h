@@ -27,7 +27,7 @@ class Record {
 
         [[nodiscard]] bool verifyChecksum(uint32_t checksum);
 
-        [[nodiscard]] uint32_t getComputedChecksum(const char* buf, const size_t size) const;
+        [[nodiscard]] uint32_t getComputedChecksum(std::span<const std::byte> buf) const;
 
         [[nodiscard]] size_t getRecordSize() const;
 
@@ -42,6 +42,6 @@ class Record {
         [[nodiscard]] std::string getValue() const;
 
     private:
-        const size_t KEY_OFFSET = header.HEADER_SIZE;
+        const size_t KEY_OFFSET = header.SIZE;
         const size_t VALUE_OFFSET = KEY_OFFSET + getKeySize();
 };
