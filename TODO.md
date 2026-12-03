@@ -1,7 +1,7 @@
 # Immediate
 
 - Big/little endian encoding support, convert all to le for now perhaps.
-- vector serialization with spans of larger vec.
+- deserialize() for records for data on disk, containing deserialize() for header within. 
 
 - A record should know its metadata such as file id its located in, valoffset etc..
 - A record should have a header which is serialized in one write() followed by the key and value size.

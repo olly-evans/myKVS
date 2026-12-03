@@ -25,6 +25,7 @@ std::vector<std::byte> Record::serialize() {
     std::ranges::copy(std::as_bytes(std::span{key}),   out.begin() + KEY_OFFSET);
     std::ranges::copy(std::as_bytes(std::span{value}), out.begin() + VALUE_OFFSET);
 
+    // Computing checksum from version onwards. Excludes checksum and timestamp.
     uint32_t crc = getComputedChecksum(out.subspan(Header::VERSION_OFFSET)); 
     header.setChecksum(crc);
 

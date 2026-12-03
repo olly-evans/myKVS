@@ -6,6 +6,7 @@
 #include <boost/crc.hpp>
 #include <vector>
 #include <array>
+#include <span>
 
 class Header {
     private:
