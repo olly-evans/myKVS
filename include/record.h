@@ -9,12 +9,12 @@ class Record {
     private:
 
         // Precomputed metadata.
-        RecordMetadata metadata;
+        RecordMetadata mMetadata;
 
-        Header header;
+        Header mHeader;
 
-        std::string key;
-        std::string value;  
+        std::string mKey;
+        std::string mValue;  
 
     public:
         Record(std::string key, std::string value);
@@ -40,6 +40,6 @@ class Record {
         [[nodiscard]] std::string getValue() const;
 
     private:
-        const size_t KEY_OFFSET = header.SIZE;
+        const size_t KEY_OFFSET = mHeader.SIZE;
         const size_t VALUE_OFFSET = KEY_OFFSET + getKeySize();
 };

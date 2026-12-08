@@ -2,12 +2,12 @@
 
 /* Each object is responsible for its own serialization and de-serialization. */
 
-Record::Record(std::string k, std::string v) : key(std::move(k)), value(std::move(v)) {
+Record::Record(std::string key, std::string value) : mKey(std::move(key)), mValue(std::move(value)) {
     
-    uint32_t keySize = static_cast<uint32_t>(key.size());
-    uint32_t valSize = static_cast<uint32_t>(value.size());
+    uint32_t keySize = static_cast<uint32_t>(mKey.size());
+    uint32_t valSize = static_cast<uint32_t>(mValue.size());
 
-    header = Header(Header::CHECKSUM_PLACEHOLDER, 
+    mHeader = Header(Header::CHECKSUM_PLACEHOLDER, 
                     Header::getTimestampNow(), 
                     Versions::CURRENT_DATA_FILE_VERSION, 
                     keySize, 
@@ -19,15 +19,15 @@ std::vector<std::byte> Record::serialize() {
     std::vector<std::byte> buf(getRecordSize());
     std::span<std::byte> out(buf); // View over range.
 
-    const auto hdr = header.serialize();
+    const auto hdr = mHeader.serialize();
     std::ranges::copy(hdr, out.begin());
     
-    std::ranges::copy(std::as_bytes(std::span{key}),   out.begin() + KEY_OFFSET);
-    std::ranges::copy(std::as_bytes(std::span{value}), out.begin() + VALUE_OFFSET);
+    std::ranges::copy(std::as_bytes(std::span{mKey}),   out.begin() + KEY_OFFSET);
+    std::ranges::copy(std::as_bytes(std::span{mValue}), out.begin() + VALUE_OFFSET);
 
     // Computing checksum from version onwards. Excludes checksum and timestamp.
     uint32_t crc = getComputedChecksum(out.subspan(Header::VERSION_OFFSET)); 
-    header.setChecksum(crc);
+    mHeader.setChecksum(crc);
 
     std::ranges::copy(std::as_bytes(std::span{&crc, 1}), out.begin());
 
@@ -66,29 +66,29 @@ uint32_t Record::getComputedChecksum(std::span<const std::byte> buf) const {
 }
 
 uint32_t Record::getChecksum() const {
-    return header.getChecksum();
+    return mHeader.getChecksum();
 }
 
 uint32_t Record::getTimestamp() const {
-    return header.getTimestamp();
+    return mHeader.getTimestamp();
 }
 
 size_t Record::getRecordSize() const {
-    return header.getRecordSize();
+    return mHeader.getRecordSize();
 }
 
 uint32_t Record::getKeySize() const {
-    return header.getKeySize();
+    return mHeader.getKeySize();
 }
 
 uint32_t Record::getValueSize() const {
-    return header.getValueSize();
+    return mHeader.getValueSize();
 }
 
 std::string Record::getKey() const {
-    return key;
+    return mKey;
 }
 
 std::string Record::getValue() const {
-    return value;
+    return mValue;
 }
